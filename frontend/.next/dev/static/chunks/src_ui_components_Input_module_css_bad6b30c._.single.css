@@ -1,0 +1,57 @@
+/* [project]/src/ui/components/Input.module.css [app-client] (css) */
+.Input-module__4GBb4q__container {
+  flex-direction: column;
+  width: 100%;
+  display: flex;
+}
+
+.Input-module__4GBb4q__label {
+  color: var(--text-secondary);
+  margin-bottom: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  display: block;
+}
+
+.Input-module__4GBb4q__input {
+  border: 2px solid var(--border-color);
+  border-radius: var(--border-radius);
+  width: 100%;
+  font-size: 14px;
+  font-family: var(--font-family);
+  color: var(--text-color);
+  background-color: var(--surface-highlight);
+  outline: none;
+  padding: 8px 12px;
+  transition: border-color .2s, background-color .2s;
+}
+
+.Input-module__4GBb4q__input::placeholder {
+  color: var(--text-secondary);
+  opacity: .6;
+}
+
+.Input-module__4GBb4q__input:hover {
+  background-color: var(--surface-color);
+}
+
+.Input-module__4GBb4q__input:focus {
+  background-color: var(--surface-color);
+  border-color: var(--primary-color);
+}
+
+.Input-module__4GBb4q__input.Input-module__4GBb4q__error {
+  border-color: var(--error-color);
+}
+
+.Input-module__4GBb4q__errorMessage {
+  color: var(--error-color);
+  margin-top: 4px;
+  font-size: 12px;
+}
+
+.Input-module__4GBb4q__fullWidth {
+  width: 100%;
+}
+
+/*# sourceMappingURL=src_ui_components_Input_module_css_bad6b30c._.single.css.map*/

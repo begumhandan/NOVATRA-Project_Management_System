@@ -1,0 +1,26 @@
+/* [project]/src/ui/components/Card.module.css [app-client] (css) */
+.Card-module__e54Bea__card {
+  background-color: var(--surface-color);
+  border-radius: var(--border-radius);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-md);
+  transition: box-shadow .2s;
+}
+
+.Card-module__e54Bea__hoverable:hover {
+  box-shadow: var(--shadow-lg);
+}
+
+.Card-module__e54Bea__sm {
+  padding: 16px;
+}
+
+.Card-module__e54Bea__md {
+  padding: 24px;
+}
+
+.Card-module__e54Bea__lg {
+  padding: 32px;
+}
+
+/*# sourceMappingURL=src_ui_components_Card_module_css_bad6b30c._.single.css.map*/

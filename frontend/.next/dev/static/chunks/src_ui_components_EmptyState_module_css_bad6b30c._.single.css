@@ -1,0 +1,39 @@
+/* [project]/src/ui/components/EmptyState.module.css [app-client] (css) */
+.EmptyState-module__rWaS3q__container {
+  text-align: center;
+  background-color: var(--surface-color);
+  border-radius: var(--border-radius);
+  border: 1px dashed var(--border-color);
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 4rem 2rem;
+  display: flex;
+}
+
+.EmptyState-module__rWaS3q__illustration {
+  color: var(--secondary-color);
+  opacity: .5;
+  margin-bottom: 1.5rem;
+}
+
+.EmptyState-module__rWaS3q__title {
+  color: var(--text-color);
+  margin-bottom: .5rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.EmptyState-module__rWaS3q__description {
+  color: var(--text-secondary);
+  max-width: 400px;
+  margin-bottom: 2rem;
+  line-height: 1.5;
+}
+
+.EmptyState-module__rWaS3q__actions {
+  gap: 1rem;
+  display: flex;
+}
+
+/*# sourceMappingURL=src_ui_components_EmptyState_module_css_bad6b30c._.single.css.map*/

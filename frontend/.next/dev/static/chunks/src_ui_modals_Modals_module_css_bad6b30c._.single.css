@@ -1,0 +1,51 @@
+/* [project]/src/ui/modals/Modals.module.css [app-client] (css) */
+.Modals-module__HnQGMG__form {
+  flex-direction: column;
+  gap: 1.5rem;
+  display: flex;
+}
+
+.Modals-module__HnQGMG__textareaContainer {
+  flex-direction: column;
+  gap: .5rem;
+  display: flex;
+}
+
+.Modals-module__HnQGMG__label {
+  color: var(--text-color);
+  font-size: .875rem;
+  font-weight: 500;
+}
+
+.Modals-module__HnQGMG__textarea {
+  border-radius: var(--border-radius);
+  border: 1px solid var(--border-color);
+  background-color: var(--surface-color);
+  color: var(--text-color);
+  font-family: var(--font-family);
+  resize: vertical;
+  outline: none;
+  padding: .75rem 1rem;
+  font-size: 1rem;
+  transition: all .2s;
+}
+
+.Modals-module__HnQGMG__textarea:focus {
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px #b8a79c33;
+}
+
+.Modals-module__HnQGMG__description {
+  color: var(--text-secondary);
+  margin-bottom: .5rem;
+  font-size: .875rem;
+}
+
+.Modals-module__HnQGMG__actions {
+  justify-content: flex-end;
+  gap: 1rem;
+  margin-top: 1rem;
+  display: flex;
+}
+
+/*# sourceMappingURL=src_ui_modals_Modals_module_css_bad6b30c._.single.css.map*/

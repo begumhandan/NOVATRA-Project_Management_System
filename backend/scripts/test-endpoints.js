@@ -1,6 +1,6 @@
-import fetch from 'node-fetch';
+// import fetch from 'node-fetch'; // Node 18+ has global fetch
 
-const BASE_URL = 'http://localhost:5000/api';
+const BASE_URL = 'http://localhost:3001/api';
 
 async function runTests() {
     console.log('🚀 Starting Backend Tests...');
@@ -8,23 +8,66 @@ async function runTests() {
     try {
         // 1. Test Health/Root
         console.log('\n--- 1. Testing Root Endpoint ---');
-        const rootRes = await fetch('http://localhost:5000/');
+        const rootRes = await fetch('http://localhost:3001/');
         const rootData = await rootRes.json();
         console.log('Status:', rootRes.status);
         console.log('Response:', rootData);
+
+        // 1.5 Test Auth (Register & Login)
+        console.log('\n--- 1.5 Testing Auth ---');
+
+        // Register
+        const email = `testuser${Date.now()}@example.com`;
+        const registerRes = await fetch(`${BASE_URL}/auth/register`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                ad: 'Test',
+                soyad: 'User',
+                email: email,
+                password: 'password123',
+                roleName: 'Team Lead'
+            })
+        });
+        const registerData = await registerRes.json();
+        console.log('Register Status:', registerRes.status);
+        console.log('Register Response:', registerData);
+
+        const userId = registerData.userId;
+
+        // Login
+        const loginRes = await fetch(`${BASE_URL}/auth/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                email: email,
+                password: 'password123'
+            })
+        });
+        const loginData = await loginRes.json();
+        console.log('Login Status:', loginRes.status);
+
+        const token = loginData.token;
+        if (token) console.log('✅ Login Successful, Token received');
+        else console.error('❌ Login Failed');
+
+        const authHeaders = {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        };
 
         // 2. Create Team
         console.log('\n--- 2. Testing Create Team ---');
         const teamRes = await fetch(`${BASE_URL}/teams`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: authHeaders, // Using Auth Header
             body: JSON.stringify({
                 name: `Test Team ${Date.now()}`,
                 description: 'Created by automated test',
-                creatorId: 1 // Assuming user ID 1 exists
+                creatorId: userId || 1
             })
         });
-        const teamData: any = await teamRes.json();
+        const teamData = await teamRes.json();
         console.log('Status:', teamRes.status);
         console.log('Response:', teamData);
 
@@ -49,7 +92,7 @@ async function runTests() {
                 targetEndDate: '2023-12-31'
             })
         });
-        const projectData: any = await projectRes.json();
+        const projectData = await projectRes.json();
         console.log('Status:', projectRes.status);
         console.log('Response:', projectData);
 
@@ -72,7 +115,7 @@ async function runTests() {
                 endDate: '2023-01-14'
             })
         });
-        const sprintData: any = await sprintRes.json();
+        const sprintData = await sprintRes.json();
         console.log('Status:', sprintRes.status);
         console.log('Response:', sprintData);
 

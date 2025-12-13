@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { createSprint, getSprintsByProject, assignTaskToSprint, startSprint, completeSprint } from '../controllers/sprint.controller';
+import { createSprint, getSprintsByProject, assignTaskToSprint, startSprint, completeSprint } from '../controllers/sprint.controller.js';
 
 const router = Router();
 

@@ -1,8 +1,10 @@
-import express from 'express';
-import { filterTasks } from '../controllers/task.controller.js';
+import { Router } from 'express';
+import { createTask, updateTaskStatus, getTasksByProject } from '../controllers/task.controller.js';
 
-const router = express.Router();
+const router = Router();
 
-router.get('/tasks', filterTasks);
+router.post('/', createTask);
+router.patch('/:id/status', updateTaskStatus);
+router.get('/project/:projectId', getTasksByProject);
 
 export default router;

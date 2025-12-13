@@ -1,78 +1,84 @@
-// src/controllers/task.controller.js
-import { and, eq, gte, lte, inArray } from 'drizzle-orm';
-import { db, schema } from '../db/client.js';
+import { db } from '../index.js';
+import { task } from '../db/schema.js';
+import { eq, desc, and } from 'drizzle-orm';
 
-const { task, taskLabel } = schema;
-
-// Görev filtreleme (F10)
-export const filterTasks = async (req, res) => {
+export const createTask = async (req, res) => {
   try {
-    const {
-      assigneeId,
-      status,
-      fromDue,
-      toDue,
-      labelIds, // "1,2,3"
+    const { projectId, title, description, priority, assigneeId, reporterId, storyPoints, sprintId, dueDate } = req.body;
+
+    if (!projectId || !title || !reporterId) {
+      return res.status(400).json({ error: 'Project ID, Title, and Reporter ID are required' });
+    }
+
+    // 1. Calculate next task number for the project
+    const lastTask = await db.select({ taskNumber: task.taskNumber })
+      .from(task)
+      .where(eq(task.projectId, projectId))
+      .orderBy(desc(task.taskNumber))
+      .limit(1);
+
+    const taskNumber = lastTask.length > 0 ? lastTask[0].taskNumber + 1 : 1;
+
+    // 2. Insert Task
+    const [result] = await db.insert(task).values({
       projectId,
-    } = req.query;
+      taskNumber,
+      title,
+      description,
+      priority,
+      assigneeId,
+      reporterId,
+      storyPoints,
+      sprintId,
+      dueDate,
+      status: 'Backlog' // Default status
+    });
 
-    const conditions = [];
-
-    if (projectId) {
-      conditions.push(eq(task.projectId, Number(projectId)));
-    }
-    if (assigneeId) {
-      conditions.push(eq(task.assigneeId, Number(assigneeId)));
-    }
-    if (status) {
-      conditions.push(eq(task.status, status));
-    }
-    if (fromDue) {
-      conditions.push(gte(task.dueDate, fromDue));
-    }
-    if (toDue) {
-      conditions.push(lte(task.dueDate, toDue));
-    }
-
-    let baseQuery = db
-      .select({
-        id: task.id,
-        title: task.title,
-        status: task.status,
-        priority: task.priority,
-        dueDate: task.dueDate,
-        assigneeId: task.assigneeId,
-        projectId: task.projectId,
-      })
-      .from(task);
-
-    if (labelIds) {
-      const ids = String(labelIds)
-        .split(',')
-        .map((x) => Number(x.trim()))
-        .filter((x) => !Number.isNaN(x));
-
-      if (ids.length > 0) {
-        baseQuery = baseQuery
-          .leftJoin(taskLabel, eq(task.id, taskLabel.taskId))
-          .where(
-            and(
-              ...(conditions.length ? conditions : []),
-              inArray(taskLabel.labelId, ids)
-            )
-          );
-      } else if (conditions.length) {
-        baseQuery = baseQuery.where(and(...conditions));
-      }
-    } else if (conditions.length) {
-      baseQuery = baseQuery.where(and(...conditions));
-    }
-
-    const rows = await baseQuery.orderBy(task.dueDate);
-
-    res.json(rows);
-  } catch (err) {
-    console.error('filterTasks error', err);
-    res.status(500).json({ message: 'Görevler filtrelenirken hata oluştu.' });
+    res.status(201).json({ message: 'Task created successfully', taskId: result.insertId, taskNumber });
+  } catch (error) {
+    console.error('Error creating task:', error);
+    res.status(500).json({ error: 'Failed to create task' });
   }
 };
+
+export const updateTaskStatus = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { status } = req.body;
+
+    if (!status) {
+      return res.status(400).json({ error: 'Status is required' });
+    }
+
+    // Validate status enum if possible or rely on DB error
+    const validStatuses = ["Backlog", "To Do", "In Progress", "In Review", "Done", "Blocked"];
+    if (!validStatuses.includes(status)) {
+      return res.status(400).json({ error: 'Invalid status' });
+    }
+
+    await db.update(task)
+      .set({
+        status,
+        // Set startedAt if moving to In Progress? Set completedAt if Done?
+        ...(status === 'In Progress' ? { startedAt: new Date() } : {}),
+        ...(status === 'Done' ? { completedAt: new Date() } : {})
+      })
+      .where(eq(task.id, Number(id)));
+
+    res.json({ message: 'Task status updated' });
+  } catch (error) {
+    console.error('Error updating task status:', error);
+    res.status(500).json({ error: 'Failed to update task status' });
+  }
+};
+
+export const getTasksByProject = async (req, res) => {
+  try {
+    const { projectId } = req.params;
+    const tasks = await db.select().from(task).where(eq(task.projectId, Number(projectId)));
+    res.json(tasks);
+  } catch (error) {
+    console.error('Error fetching tasks:', error);
+    res.status(500).json({ error: 'Failed to fetch tasks' });
+  }
+}

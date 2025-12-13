@@ -1,13 +1,10 @@
-import express from 'express';
-import {
-  getProjectReport,
-  getProjectTimeline,
-} from '../controllers/project.controller.js';
+import { Router } from 'express';
+import { createProject, getProjects, getProjectById } from '../controllers/project.controller.js';
 
-const router = express.Router();
+const router = Router();
 
-router.get('/projects/:projectId/report', getProjectReport);
-
-router.get('/projects/:projectId/timeline', getProjectTimeline);
+router.post('/', createProject);
+router.get('/', getProjects);
+router.get('/:id', getProjectById);
 
 export default router;

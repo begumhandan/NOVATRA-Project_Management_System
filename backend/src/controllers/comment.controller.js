@@ -1,5 +1,5 @@
 import { eq } from 'drizzle-orm';
-import { db, schema } from '../db/client.js';
+import { db, schema } from '../db/index.js';
 
 const { comment, activityLog, user } = schema;
 

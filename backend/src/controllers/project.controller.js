@@ -1,81 +1,60 @@
-import { eq, sql } from 'drizzle-orm';
-import { db, schema } from '../db/client.js';
+import { db } from '../index.js';
+import { project, team, user } from '../db/schema.js';
+import { eq } from 'drizzle-orm';
 
-const { task } = schema;
-
-export const getProjectReport = async (req, res) => {
+export const createProject = async (req, res) => {
   try {
-    const projectId = Number(req.params.projectId);
+    const { name, key, teamId, leadUserId, description, startDate, targetEndDate } = req.body;
 
-    const [row] = await db
-      .select({
-        total: sql`COUNT(*)`.mapWith(Number),
-        done: sql`SUM(CASE WHEN ${task.status} = 'Done' THEN 1 ELSE 0 END)`.mapWith(
-          Number
-        ),
-        inProgress: sql`SUM(CASE WHEN ${task.status} = 'In Progress' THEN 1 ELSE 0 END)`.mapWith(
-          Number
-        ),
-        todo: sql`SUM(CASE WHEN ${task.status} = 'To Do' THEN 1 ELSE 0 END)`.mapWith(
-          Number
-        ),
-        backlog: sql`SUM(CASE WHEN ${task.status} = 'Backlog' THEN 1 ELSE 0 END)`.mapWith(
-          Number
-        ),
-        blocked: sql`SUM(CASE WHEN ${task.status} = 'Blocked' THEN 1 ELSE 0 END)`.mapWith(
-          Number
-        ),
-        inReview: sql`SUM(CASE WHEN ${task.status} = 'In Review' THEN 1 ELSE 0 END)`.mapWith(
-          Number
-        ),
-      })
-      .from(task)
-      .where(eq(task.projectId, projectId));
+    if (!name || !key || !teamId || !leadUserId) {
+      return res.status(400).json({ error: 'Name, Key, Team ID, and Lead User ID are required' });
+    }
 
-    const total = row.total || 0;
-    const done = row.done || 0;
-    const completionRate = total > 0 ? Math.round((done / total) * 100) : 0;
+    // Check project key uniqueness (optional, but good practice besides DB constraint)
+    // DB will throw error if unique constraint is violated.
 
-    res.json({
-      projectId,
-      totalTasks: total,
-      doneTasks: done,
-      completionRate,
-      breakdown: {
-        backlog: row.backlog || 0,
-        todo: row.todo || 0,
-        inProgress: row.inProgress || 0,
-        inReview: row.inReview || 0,
-        done: row.done || 0,
-        blocked: row.blocked || 0,
-      },
+    const [result] = await db.insert(project).values({
+      name,
+      key,
+      teamId,
+      leadUserId,
+      description,
+      startDate,
+      targetEndDate,
+      status: 'Planning'
     });
-  } catch (err) {
-    console.error('getProjectReport error', err);
-    res.status(500).json({ message: 'Proje raporu oluşturulurken hata oluştu.' });
+
+    res.status(201).json({ message: 'Project created successfully', projectId: result.insertId });
+  } catch (error) {
+    console.error('Error creating project:', error);
+    if (error.code === 'ER_DUP_ENTRY') {
+      return res.status(409).json({ error: 'Project key or name already exists in this team/context' });
+    }
+    res.status(500).json({ error: 'Failed to create project' });
   }
 };
 
-export const getProjectTimeline = async (req, res) => {
+export const getProjects = async (req, res) => {
   try {
-    const projectId = Number(req.params.projectId);
-
-    const rows = await db
-      .select({
-        id: task.id,
-        title: task.title,
-        status: task.status,
-        start: task.startedAt,
-        end: task.dueDate,
-        completedAt: task.completedAt,
-      })
-      .from(task)
-      .where(eq(task.projectId, projectId))
-      .orderBy(task.dueDate);
-
-    res.json(rows);
-  } catch (err) {
-    console.error('getProjectTimeline error', err);
-    res.status(500).json({ message: 'Zaman çizelgesi alınırken hata oluştu.' });
+    const projects = await db.select().from(project);
+    res.json(projects);
+  } catch (error) {
+    console.error('Error fetching projects:', error);
+    res.status(500).json({ error: 'Failed to fetch projects' });
   }
 };
+
+export const getProjectById = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const [proj] = await db.select().from(project).where(eq(project.id, Number(id)));
+
+    if (!proj) {
+      return res.status(404).json({ error: 'Project not found' });
+    }
+    res.json(proj);
+  } catch (error) {
+    console.error('Error fetching project:', error);
+    res.status(500).json({ error: 'Failed to fetch project' });
+  }
+}

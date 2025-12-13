@@ -1,9 +1,8 @@
-import { Request, Response } from 'express';
-import { db } from '../index';
-import { team, teamMember, user } from '../db/schema';
+import { db } from '../index.js';
+import { team, teamMember, user } from '../db/schema.js';
 import { eq, and } from 'drizzle-orm';
 
-export const createTeam = async (req: Request, res: Response) => {
+export const createTeam = async (req, res) => {
     try {
         const { name, description, creatorId } = req.body;
 
@@ -12,7 +11,7 @@ export const createTeam = async (req: Request, res: Response) => {
         }
 
         // 1. Create Team
-        const [result]: any = await db.insert(team).values({
+        const [result] = await db.insert(team).values({
             name,
             description,
             creatorId,
@@ -34,7 +33,7 @@ export const createTeam = async (req: Request, res: Response) => {
     }
 };
 
-export const updateTeam = async (req: Request, res: Response) => {
+export const updateTeam = async (req, res) => {
     try {
         const { id } = req.params;
         const { name, description, isActive } = req.body;
@@ -50,7 +49,7 @@ export const updateTeam = async (req: Request, res: Response) => {
     }
 };
 
-export const addTeamMember = async (req: Request, res: Response) => {
+export const addTeamMember = async (req, res) => {
     try {
         const { teamId } = req.params;
         const { userId, role } = req.body; // role: 'Admin' | 'Member'
@@ -72,7 +71,7 @@ export const addTeamMember = async (req: Request, res: Response) => {
     }
 };
 
-export const removeTeamMember = async (req: Request, res: Response) => {
+export const removeTeamMember = async (req, res) => {
     try {
         const { teamId, userId } = req.params;
 
@@ -86,7 +85,7 @@ export const removeTeamMember = async (req: Request, res: Response) => {
     }
 };
 
-export const getTeamMembers = async (req: Request, res: Response) => {
+export const getTeamMembers = async (req, res) => {
     try {
         const { teamId } = req.params;
         const members = await db.select({

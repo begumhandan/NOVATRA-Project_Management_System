@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { createTeam, updateTeam, addTeamMember, removeTeamMember, getTeamMembers } from '../controllers/team.controller';
+import { createTeam, updateTeam, addTeamMember, removeTeamMember, getTeamMembers } from '../controllers/team.controller.js';
 
 const router = Router();
 

@@ -1,9 +1,8 @@
-import { Request, Response } from 'express';
-import { db } from '../index';
-import { sprint, task } from '../db/schema';
+import { db } from '../index.js';
+import { sprint, task } from '../db/schema.js';
 import { eq, and } from 'drizzle-orm';
 
-export const createSprint = async (req: Request, res: Response) => {
+export const createSprint = async (req, res) => {
     try {
         const { projectId, name, goal, startDate, endDate } = req.body;
 
@@ -11,7 +10,7 @@ export const createSprint = async (req: Request, res: Response) => {
             return res.status(400).json({ error: 'Project ID, Name, Start Date, and End Date are required' });
         }
 
-        const [result]: any = await db.insert(sprint).values({
+        const [result] = await db.insert(sprint).values({
             projectId,
             name,
             goal,
@@ -26,7 +25,7 @@ export const createSprint = async (req: Request, res: Response) => {
     }
 };
 
-export const getSprintsByProject = async (req: Request, res: Response) => {
+export const getSprintsByProject = async (req, res) => {
     try {
         const { projectId } = req.params;
         const sprints = await db.select().from(sprint).where(eq(sprint.projectId, Number(projectId)));
@@ -37,7 +36,7 @@ export const getSprintsByProject = async (req: Request, res: Response) => {
     }
 };
 
-export const assignTaskToSprint = async (req: Request, res: Response) => {
+export const assignTaskToSprint = async (req, res) => {
     try {
         const { sprintId } = req.params;
         const { taskId } = req.body;
@@ -57,7 +56,7 @@ export const assignTaskToSprint = async (req: Request, res: Response) => {
     }
 }
 
-export const startSprint = async (req: Request, res: Response) => {
+export const startSprint = async (req, res) => {
     try {
         const { id } = req.params;
 
@@ -74,7 +73,7 @@ export const startSprint = async (req: Request, res: Response) => {
     }
 }
 
-export const completeSprint = async (req: Request, res: Response) => {
+export const completeSprint = async (req, res) => {
     try {
         const { id } = req.params;
 

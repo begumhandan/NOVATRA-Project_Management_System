@@ -1,0 +1,68 @@
+/* [project]/src/ui/components/ProjectCard.module.css [app-client] (css) */
+.ProjectCard-module__wwe0rq__card {
+  border: 1px solid var(--border-color);
+  background-color: var(--surface-color);
+  border-radius: var(--border-radius);
+  flex-direction: column;
+  height: 100%;
+  transition: all .3s;
+  display: flex;
+  position: relative;
+  overflow: hidden;
+}
+
+.ProjectCard-module__wwe0rq__card:hover {
+  box-shadow: var(--shadow-lg);
+  border-color: var(--primary-color);
+  transform: translateY(-4px);
+}
+
+.ProjectCard-module__wwe0rq__card:before {
+  content: "";
+  background-color: var(--primary-color);
+  opacity: 0;
+  height: 4px;
+  transition: opacity .3s;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+}
+
+.ProjectCard-module__wwe0rq__card:hover:before {
+  opacity: 1;
+}
+
+.ProjectCard-module__wwe0rq__header {
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 1rem;
+  display: flex;
+}
+
+.ProjectCard-module__wwe0rq__title {
+  color: var(--text-color);
+  margin-right: .5rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.ProjectCard-module__wwe0rq__description {
+  color: var(--text-secondary);
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  flex-grow: 1;
+  margin-bottom: 1.5rem;
+  font-size: .875rem;
+  line-height: 1.5;
+  display: -webkit-box;
+  overflow: hidden;
+}
+
+.ProjectCard-module__wwe0rq__footer {
+  justify-content: flex-end;
+  margin-top: auto;
+  display: flex;
+}
+
+/*# sourceMappingURL=src_ui_components_ProjectCard_module_css_bad6b30c._.single.css.map*/

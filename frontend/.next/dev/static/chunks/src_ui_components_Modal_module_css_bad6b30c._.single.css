@@ -1,0 +1,67 @@
+/* [project]/src/ui/components/Modal.module.css [app-client] (css) */
+.Modal-module__HuupKq__overlay {
+  z-index: 1000;
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  background-color: #00000080;
+  justify-content: center;
+  align-items: center;
+  animation: .2s ease-out Modal-module__HuupKq__fadeIn;
+  display: flex;
+  position: fixed;
+  inset: 0;
+}
+
+.Modal-module__HuupKq__modal {
+  background-color: var(--surface-color);
+  border-radius: var(--border-radius);
+  width: 100%;
+  max-width: 500px;
+  max-height: 90vh;
+  box-shadow: var(--shadow-lg);
+  margin: 1rem;
+  animation: .3s cubic-bezier(.16, 1, .3, 1) Modal-module__HuupKq__scaleIn;
+  overflow-y: auto;
+}
+
+.Modal-module__HuupKq__header {
+  border-bottom: 1px solid var(--border-color);
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.5rem;
+  display: flex;
+}
+
+.Modal-module__HuupKq__title {
+  color: var(--text-color);
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.Modal-module__HuupKq__content {
+  padding: 1.5rem;
+}
+
+@keyframes Modal-module__HuupKq__fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes Modal-module__HuupKq__scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(.95)translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1)translateY(0);
+  }
+}
+
+/*# sourceMappingURL=src_ui_components_Modal_module_css_bad6b30c._.single.css.map*/

@@ -1,0 +1,30 @@
+/* [project]/src/ui/components/Link.module.css [app-client] (css) */
+.Link-module__JXtwZW__link {
+  cursor: pointer;
+  font-weight: 400;
+  text-decoration: none;
+  transition: color .2s;
+}
+
+.Link-module__JXtwZW__link:hover {
+  text-decoration: underline;
+}
+
+.Link-module__JXtwZW__primary {
+  color: var(--accent-color);
+}
+
+.Link-module__JXtwZW__primary:hover {
+  color: var(--accent-hover);
+}
+
+.Link-module__JXtwZW__secondary {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.Link-module__JXtwZW__secondary:hover {
+  color: var(--accent-color);
+}
+
+/*# sourceMappingURL=src_ui_components_Link_module_css_bad6b30c._.single.css.map*/

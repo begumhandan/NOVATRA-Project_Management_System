@@ -1,0 +1,6 @@
+{
+  "version": 3,
+  "sources": [],
+  "sections": [
+    {"offset": {"line": 1, "column": 0}, "map": {"version":3,"sources":["turbopack:///[project]/src/ui/components/Badge.module.css"],"sourcesContent":[".badge {\r\n    display: inline-flex;\r\n    align-items: center;\r\n    padding: 0.25rem 0.75rem;\r\n    border-radius: 9999px;\r\n    font-size: 0.75rem;\r\n    font-weight: 600;\r\n    text-transform: uppercase;\r\n    letter-spacing: 0.05em;\r\n}\r\n\r\n.default {\r\n    background-color: var(--secondary-color);\r\n    color: var(--text-color);\r\n}\r\n\r\n.success {\r\n    background-color: rgba(56, 142, 60, 0.1);\r\n    color: var(--success-color);\r\n}\r\n\r\n.warning {\r\n    background-color: rgba(255, 193, 7, 0.1);\r\n    color: #FBC02D;\r\n}\r\n\r\n.error {\r\n    background-color: rgba(211, 47, 47, 0.1);\r\n    color: var(--error-color);\r\n}"],"names":[],"mappings":"AAAA;;;;;;;;;;;AAWA;;;;;AAKA;;;;;AAKA;;;;;AAKA"}}]
+}

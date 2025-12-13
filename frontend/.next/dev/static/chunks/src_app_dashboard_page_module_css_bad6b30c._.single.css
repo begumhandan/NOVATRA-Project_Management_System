@@ -1,0 +1,43 @@
+/* [project]/src/app/dashboard/page.module.css [app-client] (css) */
+.page-module__Fx1_7W__header {
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+  display: flex;
+}
+
+.page-module__Fx1_7W__title {
+  color: var(--text-color);
+  font-size: 1.75rem;
+  font-weight: 600;
+}
+
+.page-module__Fx1_7W__actions {
+  gap: 1rem;
+  display: flex;
+}
+
+.page-module__Fx1_7W__grid {
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.5rem;
+  display: grid;
+}
+
+@media (max-width: 600px) {
+  .page-module__Fx1_7W__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .page-module__Fx1_7W__header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .page-module__Fx1_7W__actions {
+    justify-content: space-between;
+    width: 100%;
+  }
+}
+
+/*# sourceMappingURL=src_app_dashboard_page_module_css_bad6b30c._.single.css.map*/

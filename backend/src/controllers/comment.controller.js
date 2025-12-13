@@ -1,0 +1,66 @@
+import { eq } from 'drizzle-orm';
+import { db, schema } from '../db/client.js';
+
+const { comment, activityLog, user } = schema;
+
+export const addComment = async (req, res) => {
+  try {
+    const { taskId, userId, content } = req.body;
+
+    if (!taskId || !userId || !content) {
+      return res
+        .status(400)
+        .json({ message: 'taskId, userId ve content alanları zorunludur.' });
+    }
+
+    const [inserted] = await db
+      .insert(comment)
+      .values({
+        taskId,
+        userId,
+        content,
+      })
+      .returning();
+
+    await db.insert(activityLog).values({
+      userId,
+      entityType: 'task',
+      entityId: taskId,
+      action: 'commented',
+      metadata: JSON.stringify({ commentId: inserted.id }),
+    });
+
+    res.status(201).json(inserted);
+  } catch (err) {
+    console.error('addComment error', err);
+    res.status(500).json({ message: 'Yorum eklenirken hata oluştu.' });
+  }
+};
+
+export const getTaskComments = async (req, res) => {
+  try {
+    const taskId = Number(req.params.taskId);
+
+    const rows = await db
+      .select({
+        id: comment.id,
+        taskId: comment.taskId,
+        userId: comment.userId,
+        content: comment.content,
+        createdAt: comment.createdAt,
+        updatedAt: comment.updatedAt,
+        userEmail: user.email,
+        ad: user.ad,
+        soyad: user.soyad,
+      })
+      .from(comment)
+      .leftJoin(user, eq(comment.userId, user.id))
+      .where(eq(comment.taskId, taskId))
+      .orderBy(comment.createdAt);
+
+    res.json(rows);
+  } catch (err) {
+    console.error('getTaskComments error', err);
+    res.status(500).json({ message: 'Yorumlar listelenirken hata oluştu.' });
+  }
+};

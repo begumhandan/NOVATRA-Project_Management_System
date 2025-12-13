@@ -1,18 +1,25 @@
-import { drizzle } from "drizzle-orm/mysql2";
-import mysql from "mysql2/promise";
-import dotenv from "dotenv";
-dotenv.config();
+import 'dotenv/config';
+import { createPool } from 'mysql2/promise';
+import { drizzle } from 'drizzle-orm/mysql2';
+import * as schema from './schema';
 
-async function main() {
-  const connection = await mysql.createConnection({
-    host: process.env.DB_HOST,
-    user: process.env.DB_USER,
-    password: process.env.DB_PASSWORD,
-    database: process.env.DB_NAME,
-    port: Number(process.env.DB_PORT),
-  });
+// .env içinde şunlar olmalı:
+// DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME
 
-  const db = drizzle(connection);
-}
+// mysql2/promise createPool SENKRON bir Pool döner, await gerekmez
+const pool = createPool({
+  host: process.env.DB_HOST,
+  port: Number(process.env.DB_PORT ?? 3306),
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME,
+});
 
-main();
+// Drizzle instance
+export const db = drizzle(pool, {
+  schema,
+  mode: 'default', // 🔴 HATA BURADAN GELİYORDU, BUNU EKLEDİK
+});
+
+// Schema'yı da dışarı verelim ki controller'lar kullanabilsin
+export { schema };

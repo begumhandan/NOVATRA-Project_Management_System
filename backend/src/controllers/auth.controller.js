@@ -165,3 +165,64 @@ export const updateProfile = async (req, res) => {
         res.status(500).json({ error: 'Profil güncellenirken hata oluştu.' });
     }
 };
+
+export const forgotPassword = async (req, res) => {
+    try {
+        const { email } = req.body;
+        if (!email) return res.status(400).json({ error: 'Email gereklidir.' });
+
+        const [foundUser] = await db.select().from(user).where(eq(user.email, email));
+        if (!foundUser) return res.status(404).json({ error: 'Kullanıcı bulunamadı.' });
+
+        // Generate Token
+        const resetToken = jwt.sign(
+            { id: foundUser.id, type: 'reset' },
+            JWT_SECRET,
+            { expiresIn: '15m' }
+        );
+
+        // Simulation (Console Log)
+        console.log(`\n================================`);
+        console.log(`PASSWORD RESET LINK for ${email}:`);
+        console.log(`http://localhost:3000/reset-password?token=${resetToken}`);
+        console.log(`================================\n`);
+
+        res.json({
+            message: 'Şifre sıfırlama bağlantısı e-posta adresinize gönderildi (Simülasyon).',
+            // TEST İÇİN: Linki response'da dönüyoruz ki test edebilelim
+            testLink: `http://localhost:3000/reset-password?token=${resetToken}`,
+            token: resetToken
+        });
+    } catch (error) {
+        console.error('Forgot Password error:', error);
+        res.status(500).json({ error: 'İşlem sırasında hata oluştu.' });
+    }
+};
+
+export const resetPassword = async (req, res) => {
+    try {
+        const { token, newPassword } = req.body;
+        if (!token || !newPassword) return res.status(400).json({ error: 'Token ve yeni şifre gereklidir.' });
+
+        let decoded;
+        try {
+            decoded = jwt.verify(token, JWT_SECRET);
+        } catch (err) {
+            return res.status(400).json({ error: 'Geçersiz veya süresi dolmuş token.' });
+        }
+
+        if (decoded.type !== 'reset') return res.status(400).json({ error: 'Geçersiz token tipi.' });
+
+        const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+        await db.update(user)
+            .set({ passwordHash: hashedPassword, updatedAt: new Date() })
+            .where(eq(user.id, decoded.id));
+
+        res.json({ message: 'Şifreniz başarıyla güncellendi.' });
+
+    } catch (error) {
+        console.error('Reset Password error:', error);
+        res.status(500).json({ error: 'Şifre güncellenirken hata oluştu.' });
+    }
+};

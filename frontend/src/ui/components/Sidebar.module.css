@@ -1,0 +1,65 @@
+.sidebar {
+    width: 240px;
+    height: calc(100vh - 64px);
+    background-color: var(--surface-color);
+    border-right: 1px solid var(--border-color);
+    padding: 1.5rem 1rem;
+    position: sticky;
+    top: 64px;
+    display: flex;
+    flex-direction: column;
+}
+
+.section {
+    margin-bottom: 2rem;
+}
+
+.sectionTitle {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-secondary);
+    margin-bottom: 0.75rem;
+    padding-left: 0.75rem;
+}
+
+.navItem {
+    display: flex;
+    align-items: center;
+    padding: 0.75rem;
+    border-radius: 8px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-weight: 500;
+    margin-bottom: 0.25rem;
+    transition: all 0.2s ease;
+}
+
+.navItem:hover {
+    background-color: rgba(0, 0, 0, 0.05);
+    color: var(--text-color);
+    text-decoration: none;
+}
+
+.active {
+    background-color: rgba(184, 167, 156, 0.1);
+    color: var(--primary-color);
+}
+
+.active:hover {
+    background-color: rgba(184, 167, 156, 0.15);
+    color: var(--primary-color);
+}
+
+.icon {
+    margin-right: 0.75rem;
+    display: flex;
+    align-items: center;
+}
+
+@media (max-width: 768px) {
+    .sidebar {
+        display: none;
+        /* Hidden on mobile by default, would need a toggle */
+    }
+}

@@ -1,6 +1,0 @@
-{
-  "version": 3,
-  "sources": [],
-  "sections": [
-    {"offset": {"line": 1, "column": 0}, "map": {"version":3,"sources":["turbopack:///[project]/src/ui/layouts/DashboardLayout.module.css"],"sourcesContent":[".container {\r\n    min-height: 100vh;\r\n    background-color: var(--bg-color);\r\n    display: flex;\r\n    flex-direction: column;\r\n}\r\n\r\n.contentWrapper {\r\n    display: flex;\r\n    flex: 1;\r\n}\r\n\r\n.main {\r\n    flex: 1;\r\n    padding: 2rem;\r\n    overflow-y: auto;\r\n    height: calc(100vh - 64px);\r\n    /* Subtract navbar height */\r\n}\r\n\r\n.content {\r\n    max-width: 1200px;\r\n    margin: 0 auto;\r\n}\r\n\r\n@media (max-width: 768px) {\r\n    .main {\r\n        padding: 1rem;\r\n    }\r\n}"],"names":[],"mappings":"AAAA;;;;;;;AAOA;;;;;AAKA;;;;;;;AAQA;;;;;AAKA;EACI"}}]
-}

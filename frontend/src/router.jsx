@@ -3,16 +3,16 @@ import { useAuth } from './hooks/useAuth';
 import AuthLayout from './layouts/AuthLayout';
 import DashboardLayout from './layouts/DashboardLayout';
 import ProjectLayout from './layouts/ProjectLayout';
-import LoginPage from './pages/LoginPage';
-import RegisterPage from './pages/RegisterPage';
-import DashboardPage from './pages/DashboardPage';
-import ProjectsPage from './pages/ProjectsPage';
-import ProjectDetailPage from './pages/ProjectDetailPage';
-import MembersPage from './pages/MembersPage';
-import TasksPage from './pages/TasksPage';
-import ActivityPage from './pages/ActivityPage';
-import ChatPage from './pages/ChatPage';
-import AIPage from './pages/AIPage';
+import LoginPage from './screens/LoginPage';
+import RegisterPage from './screens/RegisterPage';
+import DashboardPage from './screens/DashboardPage';
+import ProjectsPage from './screens/ProjectsPage';
+import ProjectDetailPage from './screens/ProjectDetailPage';
+import MembersPage from './screens/MembersPage';
+import TasksPage from './screens/TasksPage';
+import ActivityPage from './screens/ActivityPage';
+import ChatPage from './screens/ChatPage';
+import AIPage from './screens/AIPage';
 
 // Protected Route Component
 const ProtectedRoute = ({ children }) => {

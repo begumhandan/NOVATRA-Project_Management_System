@@ -1,0 +1,23 @@
+.card {
+    background-color: var(--surface-color);
+    border-radius: var(--border-radius);
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-md);
+    transition: box-shadow 0.2s ease;
+}
+
+.hoverable:hover {
+    box-shadow: var(--shadow-lg);
+}
+
+.sm {
+    padding: 16px;
+}
+
+.md {
+    padding: 24px;
+}
+
+.lg {
+    padding: 32px;
+}

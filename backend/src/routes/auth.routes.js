@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { register, login, getProfile, updateProfile } from '../controllers/auth.controller.js';
+import { register, login, getProfile, updateProfile, forgotPassword, resetPassword } from '../controllers/auth.controller.js';
 import { authenticateToken } from '../middleware/auth.middleware.js';
 import { verifyFirebaseToken } from '../middleware/firebaseAuth.middleware.js'; // Yeni eklenen
 
@@ -8,6 +8,8 @@ const router = Router();
 // Public routes
 router.post('/register', register);
 router.post('/login', login);
+router.post('/forgot-password', forgotPassword);
+router.post('/reset-password', resetPassword);
 
 // Firebase Auth Route
 // Frontend'den gelen Firebase ID Token ile giriş yapar, kullanıcıyı senkronize eder

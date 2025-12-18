@@ -1,0 +1,36 @@
+.iconButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+    padding: 0;
+}
+
+.iconButton:hover {
+    transform: scale(1.05);
+}
+
+.ghost {
+    background-color: transparent;
+    color: var(--text-color);
+}
+
+.ghost:hover {
+    background-color: rgba(0, 0, 0, 0.05);
+}
+
+.filled {
+    background-color: var(--surface-color);
+    color: var(--text-color);
+    box-shadow: var(--shadow-sm);
+}
+
+.filled:hover {
+    background-color: var(--surface-highlight);
+    box-shadow: var(--shadow-md);
+}

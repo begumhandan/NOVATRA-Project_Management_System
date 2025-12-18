@@ -1,0 +1,27 @@
+.link {
+    text-decoration: none;
+    font-weight: 400;
+    transition: color 0.2s ease;
+    cursor: pointer;
+}
+
+.link:hover {
+    text-decoration: underline;
+}
+
+.primary {
+    color: var(--accent-color);
+}
+
+.primary:hover {
+    color: var(--accent-hover);
+}
+
+.secondary {
+    color: var(--text-secondary);
+    font-size: 12px;
+}
+
+.secondary:hover {
+    color: var(--accent-color);
+}

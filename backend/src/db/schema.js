@@ -438,3 +438,88 @@ export const activityLogRelations = relations(activityLog, ({ one }) => ({
         references: [user.id],
     }),
 }));
+
+// ============================================
+// 10. BİLDİRİM SİSTEMİ
+// ============================================
+
+export const notification = mysqlTable(
+    "notification",
+    {
+        id: serial("id").primaryKey(),
+        userId: int("user_id").notNull(),
+        type: mysqlEnum("type", ["message", "assignment", "system", "alert"]).notNull(),
+        title: varchar("title", { length: 255 }).notNull(),
+        message: text("message").notNull(),
+        isRead: boolean("is_read").default(false).notNull(),
+        relatedEntityId: int("related_entity_id"),
+        relatedEntityType: varchar("related_entity_type", { length: 50 }),
+        createdAt: timestamp("created_at").defaultNow().notNull(),
+    },
+    (table) => ({
+        userIdx: index("notification_user_idx").on(table.userId),
+        isReadIdx: index("notification_is_read_idx").on(table.isRead),
+    })
+);
+
+export const notificationRelations = relations(notification, ({ one }) => ({
+    user: one(user, {
+        fields: [notification.userId],
+        references: [user.id],
+    }),
+}));
+
+// ============================================
+// 9. CHAT SİSTEMİ
+// ============================================
+
+export const chatRoom = mysqlTable(
+    "chat_room",
+    {
+        id: serial("id").primaryKey(),
+        name: varchar("name", { length: 150 }).notNull(),
+        projectId: int("project_id").notNull(),
+        createdAt: timestamp("created_at").defaultNow().notNull(),
+        updatedAt: timestamp("updated_at").defaultNow().notNull().onUpdateNow(),
+    },
+    (table) => ({
+        projectIdx: index("chat_room_project_idx").on(table.projectId),
+    })
+);
+
+export const message = mysqlTable(
+    "message",
+    {
+        id: serial("id").primaryKey(),
+        roomId: int("room_id").notNull(),
+        userId: int("user_id").notNull(),
+        content: text("content").notNull(),
+        createdAt: timestamp("created_at").defaultNow().notNull(),
+        updatedAt: timestamp("updated_at").defaultNow().notNull().onUpdateNow(),
+        deletedAt: timestamp("deleted_at"),
+    },
+    (table) => ({
+        roomIdx: index("message_room_idx").on(table.roomId),
+        userIdx: index("message_user_idx").on(table.userId),
+        createdIdx: index("message_created_idx").on(table.createdAt),
+    })
+);
+
+export const chatRoomRelations = relations(chatRoom, ({ one, many }) => ({
+    project: one(project, {
+        fields: [chatRoom.projectId],
+        references: [project.id],
+    }),
+    messages: many(message),
+}));
+
+export const messageRelations = relations(message, ({ one }) => ({
+    room: one(chatRoom, {
+        fields: [message.roomId],
+        references: [chatRoom.id],
+    }),
+    user: one(user, {
+        fields: [message.userId],
+        references: [user.id],
+    }),
+}));

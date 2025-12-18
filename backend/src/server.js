@@ -23,6 +23,9 @@ app.get('/', (req, res) => {
     res.json({ message: 'Backend is running with JavaScript!' });
 });
 
+import chatRoutes from './routes/chatRoutes.js';
+import notificationRoutes from './routes/notificationRoutes.js';
+
 app.use('/api/auth', authRoutes);
 app.use('/api/projects', projectRoutes);
 app.use('/api/teams', teamRoutes);
@@ -30,6 +33,8 @@ app.use('/api/tasks', taskRoutes);
 app.use('/api/sprints', sprintRoutes);
 app.use('/api', activityRoutes); // activity routes have /activity prefix inside
 app.use('/api', commentRoutes);  // comment routes have /comments prefix inside
+app.use('/api/chat', chatRoutes);
+app.use('/api/notifications', notificationRoutes);
 
 
 // Start Server

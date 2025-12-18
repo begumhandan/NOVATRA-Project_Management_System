@@ -7,6 +7,7 @@ import taskRoutes from './routes/task.routes.js';
 import sprintRoutes from './routes/sprint.routes.js';
 import activityRoutes from './routes/activity.routes.js';
 import commentRoutes from './routes/comment.routes.js';
+import notificationRoutes from './routes/notification.routes.js';
 
 import authRoutes from './routes/auth.routes.js';
 
@@ -30,6 +31,7 @@ app.use('/api/tasks', taskRoutes);
 app.use('/api/sprints', sprintRoutes);
 app.use('/api', activityRoutes); // activity routes have /activity prefix inside
 app.use('/api', commentRoutes);  // comment routes have /comments prefix inside
+app.use('/api', notificationRoutes); // notification routes have /notifications prefix inside
 
 
 // Start Server

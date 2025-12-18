@@ -12,6 +12,7 @@ import {
     uniqueIndex,
     primaryKey,
     mysqlTable,
+    json,
 } from "drizzle-orm/mysql-core";
 import { relations } from "drizzle-orm";
 
@@ -438,3 +439,48 @@ export const activityLogRelations = relations(activityLog, ({ one }) => ({
         references: [user.id],
     }),
 }));
+
+// ============================================
+// 9. BİLDİRİMLER (Notifications)
+// ============================================
+
+export const notifications = mysqlTable(
+    "notifications",
+    {
+        id: serial("id").primaryKey(),
+        userId: int("user_id").notNull(),
+        type: mysqlEnum("type", ["task_assigned", "comment_added", "status_changed", "general"])
+            .notNull()
+            .default("general"),
+        title: varchar("title", { length: 150 }).notNull(),
+        body: text("body"),
+        entityType: varchar("entity_type", { length: 50 }),
+        entityId: int("entity_id"),
+        data: json("data"),
+        isRead: boolean("is_read").notNull().default(false),
+        readAt: timestamp("read_at"),
+        createdAt: timestamp("created_at").defaultNow().notNull(),
+    },
+    (t) => ({
+        userIdx: index("notif_user_idx").on(t.userId),
+        userReadIdx: index("notif_user_read_idx").on(t.userId, t.isRead),
+        entityIdx: index("notif_entity_idx").on(t.entityType, t.entityId),
+    })
+);
+
+// User Device Token (FCM)
+export const userDeviceToken = mysqlTable(
+    "user_device_token",
+    {
+        id: serial("id").primaryKey(),
+        userId: int("user_id").notNull(),
+        token: varchar("token", { length: 255 }).notNull(),
+        platform: mysqlEnum("platform", ["web", "android", "ios"]).notNull().default("web"),
+        createdAt: timestamp("created_at").defaultNow().notNull(),
+        lastSeenAt: timestamp("last_seen_at"),
+    },
+    (t) => ({
+        uniq: uniqueIndex("uniq_user_token").on(t.userId, t.token),
+        userIdx: index("udt_user_idx").on(t.userId),
+    })
+);

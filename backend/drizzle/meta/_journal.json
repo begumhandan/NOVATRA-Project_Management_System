@@ -22,6 +22,13 @@
       "when": 1766069938242,
       "tag": "0002_robust_salo",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "5",
+      "when": 1766093870961,
+      "tag": "0003_massive_ben_urich",
+      "breakpoints": true
     }
   ]
 }

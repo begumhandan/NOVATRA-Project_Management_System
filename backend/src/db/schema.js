@@ -264,6 +264,66 @@ export const activityLog = mysqlTable(
 );
 
 // ============================================
+// 8. DOSYALAR (Attachments)
+// ============================================
+
+export const attachment = mysqlTable(
+    "attachment",
+    {
+        id: serial("id").primaryKey(),
+        taskId: int("task_id").notNull(),
+        uploaderId: int("uploader_id").notNull(),
+        fileName: varchar("file_name", { length: 255 }).notNull(),
+        fileUrl: text("file_url").notNull(),
+        fileType: varchar("file_type", { length: 100 }),
+        sizeBytes: int("size_bytes"),
+        createdAt: timestamp("created_at").defaultNow().notNull(),
+    },
+    (table) => ({
+        taskIdx: index("attachment_task_idx").on(table.taskId),
+        uploaderIdx: index("attachment_uploader_idx").on(table.uploaderId),
+    })
+);
+
+export const attachmentRelations = relations(attachment, ({ one }) => ({
+    task: one(task, {
+        fields: [attachment.taskId],
+        references: [task.id],
+    }),
+    uploader: one(user, {
+        fields: [attachment.uploaderId],
+        references: [user.id],
+    }),
+}));
+
+// Update task relations to include attachments
+export const taskRelations = relations(task, ({ one, many }) => ({
+    project: one(project, {
+        fields: [task.projectId],
+        references: [project.id],
+    }),
+    sprint: one(sprint, {
+        fields: [task.sprintId],
+        references: [sprint.id],
+    }),
+    assignee: one(user, {
+        fields: [task.assigneeId],
+        references: [user.id],
+        relationName: "assignee",
+    }),
+    reporter: one(user, {
+        fields: [task.reporterId],
+        references: [user.id],
+        relationName: "reporter",
+    }),
+    comments: many(comment),
+    labels: many(taskLabel),
+    dependencies: many(taskDependency, { relationName: "task" }),
+    dependentTasks: many(taskDependency, { relationName: "dependsOn" }),
+    attachments: many(attachment), // Added attachments relation
+}));
+
+// ============================================
 // 7. İLİŞKİLER (Relations)
 // ============================================
 
@@ -327,30 +387,7 @@ export const sprintRelations = relations(sprint, ({ one, many }) => ({
     tasks: many(task),
 }));
 
-export const taskRelations = relations(task, ({ one, many }) => ({
-    project: one(project, {
-        fields: [task.projectId],
-        references: [project.id],
-    }),
-    sprint: one(sprint, {
-        fields: [task.sprintId],
-        references: [sprint.id],
-    }),
-    assignee: one(user, {
-        fields: [task.assigneeId],
-        references: [user.id],
-        relationName: "assignee",
-    }),
-    reporter: one(user, {
-        fields: [task.reporterId],
-        references: [user.id],
-        relationName: "reporter",
-    }),
-    comments: many(comment),
-    labels: many(taskLabel),
-    dependencies: many(taskDependency, { relationName: "task" }),
-    dependentTasks: many(taskDependency, { relationName: "dependsOn" }),
-}));
+
 
 export const taskDependencyRelations = relations(taskDependency, ({ one }) => ({
     task: one(task, {

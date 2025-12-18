@@ -17,7 +17,8 @@ try {
         if (process.env.FIREBASE_SERVICE_ACCOUNT) {
             const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
             firebaseApp = admin.initializeApp({
-                credential: admin.credential.cert(serviceAccount)
+                credential: admin.credential.cert(serviceAccount),
+                storageBucket: process.env.FIREBASE_STORAGE_BUCKET
             });
             console.log('Firebase Admin initialized with env variable');
         } else {
@@ -25,7 +26,9 @@ try {
             // Not: Localde çalışırken serviceAccountKey.json dosyasına ihtiyaç duyar.
             // Placeholder olarak init ediyoruz.
 
-            firebaseApp = admin.initializeApp();
+            firebaseApp = admin.initializeApp({
+                storageBucket: process.env.FIREBASE_STORAGE_BUCKET
+            });
             console.log('Firebase Admin initialized with default credentials');
         }
     } else {
@@ -36,4 +39,5 @@ try {
 }
 
 export const auth = admin.auth();
+export const storage = admin.storage();
 export default firebaseApp;

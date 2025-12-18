@@ -15,6 +15,13 @@
       "when": 1764063643282,
       "tag": "0001_left_raider",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1766069938242,
+      "tag": "0002_robust_salo",
+      "breakpoints": true
     }
   ]
 }

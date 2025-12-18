@@ -10,6 +10,10 @@ const projectRoutes = require('./src/routes/project.routes.js');
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+const notificationRoutes = require("./src/routes/notification.routes");
+app.use("/api", notificationRoutes);
+
+
 // Middleware
 app.use(cors());
 app.use(express.json());

@@ -1,5 +1,6 @@
 import { eq } from 'drizzle-orm';
 import { db, schema } from '../db/client.js';
+const { createNotification } = require("../services/notification.service");
 
 const { comment, activityLog, user } = schema;
 
@@ -36,6 +37,24 @@ export const addComment = async (req, res) => {
     res.status(500).json({ message: 'Yorum eklenirken hata oluştu.' });
   }
 };
+
+export const taskRow = await db.select({ assigneeId: task.assigneeId, title: task.title })
+  .from(task)
+  .where(eq(task.id, taskId))
+  .then(r => r[0]);
+
+if (taskRow?.assigneeId) {
+  await createNotification({
+    userId: taskRow.assigneeId,
+    type: "comment_added",
+    title: "Görevine yeni yorum geldi",
+    body: content,
+    entityType: "task",
+    entityId: taskId,
+    data: { taskId, commentBy: userId },
+    push: true, // FCM kuruluysa anlık gider
+  });
+}
 
 export const getTaskComments = async (req, res) => {
   try {

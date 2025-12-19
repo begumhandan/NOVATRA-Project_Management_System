@@ -38,7 +38,16 @@ try {
     console.error('Firebase initialization error:', error);
 }
 
-export const auth = admin.auth();
-export const storage = admin.storage();
-export const firestore = admin.firestore();
+export let auth;
+export let storage;
+export let firestore;
+
+try {
+    auth = admin.auth();
+    storage = admin.storage();
+    firestore = admin.firestore();
+} catch (e) {
+    console.error('Firebase services failed to initialize (likely no app init):', e.message);
+}
+
 export default firebaseApp;

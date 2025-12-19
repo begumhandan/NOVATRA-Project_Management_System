@@ -1,5 +1,5 @@
 // src/services/fcm.service.js
-import { admin } from '../config/firebase.js'; // Veya admin export'unu kontrol et
+// src/services/fcm.service.js
 
 // config/firebase.js dosyasında 'auth' ve 'storage' export edilmiş, 'default' export firebaseApp.
 // Admin instance'ına erişmek için default export'u kullanabiliriz.

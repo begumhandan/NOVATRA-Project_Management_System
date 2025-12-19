@@ -1,12 +1,7 @@
+import { db } from '../index.js';
+import { comment, activityLog, user, task } from '../db/schema.js';
 import { eq } from 'drizzle-orm';
-<<<<<<< HEAD
-import { db, schema } from '../db/index.js';
-=======
-import { db, schema } from '../db/client.js';
-const { createNotification } = require("../services/notification.service");
->>>>>>> origin/kevser
-
-const { comment, activityLog, user } = schema;
+import { createNotification } from '../services/notification.service.js';
 
 export const addComment = async (req, res) => {
   try {
@@ -24,41 +19,45 @@ export const addComment = async (req, res) => {
         taskId,
         userId,
         content,
-      })
-      .returning();
+      });
 
     await db.insert(activityLog).values({
       userId,
       entityType: 'task',
       entityId: taskId,
       action: 'commented',
-      metadata: JSON.stringify({ commentId: inserted.id }),
+      metadata: JSON.stringify({ commentId: inserted.insertId }),
     });
 
-    res.status(201).json(inserted);
+    // Notify Assignee
+    const taskRow = await db
+      .select({ assigneeId: task.assigneeId, title: task.title })
+      .from(task)
+      .where(eq(task.id, taskId))
+      .then((r) => r[0]);
+
+    if (taskRow?.assigneeId && taskRow.assigneeId !== userId) {
+      await createNotification({
+        userId: taskRow.assigneeId,
+        type: 'comment_added',
+        title: 'Görevine yeni yorum geldi',
+        body: content,
+        entityType: 'task',
+        entityId: taskId,
+        data: { taskId, commentBy: userId },
+        push: true,
+      });
+    }
+
+    // Return the inserted comment structure (needs refetch or constructing response)
+    // The previous code tried .returning() which isn't supported in MySQL2 usually unless configured.
+    // We already have values.
+    res.status(201).json({ id: inserted.insertId, taskId, userId, content });
   } catch (err) {
     console.error('addComment error', err);
     res.status(500).json({ message: 'Yorum eklenirken hata oluştu.' });
   }
 };
-
-export const taskRow = await db.select({ assigneeId: task.assigneeId, title: task.title })
-  .from(task)
-  .where(eq(task.id, taskId))
-  .then(r => r[0]);
-
-if (taskRow?.assigneeId) {
-  await createNotification({
-    userId: taskRow.assigneeId,
-    type: "comment_added",
-    title: "Görevine yeni yorum geldi",
-    body: content,
-    entityType: "task",
-    entityId: taskId,
-    data: { taskId, commentBy: userId },
-    push: true, // FCM kuruluysa anlık gider
-  });
-}
 
 export const getTaskComments = async (req, res) => {
   try {

@@ -1,4 +1,4 @@
-import { db } from "../db/index.js";
+import { db } from "../index.js";
 import { chatRoom, message, user } from "../db/schema.js";
 import { eq, desc, and } from "drizzle-orm";
 import { firestore } from "../config/firebase.js";

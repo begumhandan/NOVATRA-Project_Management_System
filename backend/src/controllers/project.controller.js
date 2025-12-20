@@ -1,6 +1,6 @@
 import { db } from '../index.js';
-import { project, team, user } from '../db/schema.js';
-import { eq } from 'drizzle-orm';
+import { project, team, user, teamMember } from '../db/schema.js';
+import { eq, and, inArray } from 'drizzle-orm';
 
 export const createProject = async (req, res) => {
   try {
@@ -36,7 +36,26 @@ export const createProject = async (req, res) => {
 
 export const getProjects = async (req, res) => {
   try {
-    const projects = await db.select().from(project);
+    const userId = req.user.id;
+
+    // Get all team IDs where the user is a member
+    const userTeams = await db
+      .select({ teamId: teamMember.teamId })
+      .from(teamMember)
+      .where(eq(teamMember.userId, userId));
+
+    const teamIds = userTeams.map((t) => t.teamId);
+
+    if (teamIds.length === 0) {
+      return res.json([]);
+    }
+
+    // Fetch projects belonging to those teams
+    const projects = await db
+      .select()
+      .from(project)
+      .where(inArray(project.teamId, teamIds));
+
     res.json(projects);
   } catch (error) {
     console.error('Error fetching projects:', error);
@@ -47,14 +66,71 @@ export const getProjects = async (req, res) => {
 export const getProjectById = async (req, res) => {
   try {
     const { id } = req.params;
+    const userId = req.user.id;
+
     const [proj] = await db.select().from(project).where(eq(project.id, Number(id)));
 
     if (!proj) {
       return res.status(404).json({ error: 'Project not found' });
     }
+
+    // Check if user is a member of the project's team
+    const [membership] = await db
+      .select()
+      .from(teamMember)
+      .where(and(eq(teamMember.teamId, proj.teamId), eq(teamMember.userId, userId)));
+
+    if (!membership) {
+      return res.status(403).json({ error: 'Access denied. You are not a member of this project\'s team.' });
+    }
+
     res.json(proj);
   } catch (error) {
     console.error('Error fetching project:', error);
     res.status(500).json({ error: 'Failed to fetch project' });
   }
-}
+};
+
+export const deleteProject = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const userId = req.user.id;
+
+    const [proj] = await db.select().from(project).where(eq(project.id, Number(id)));
+
+    if (!proj) {
+      return res.status(404).json({ error: 'Project not found' });
+    }
+
+    // Check if user is lead or team admin/owner
+    const [membership] = await db
+      .select()
+      .from(teamMember)
+      .where(
+        and(
+          eq(teamMember.teamId, proj.teamId),
+          eq(teamMember.userId, userId)
+        )
+      );
+
+    // If user is not even in the team (should handle this case)
+    if (!membership) {
+      return res.status(403).json({ error: 'Access denied.' });
+    }
+
+    // Authorization logic: User must be Project Lead OR Team Owner/Admin
+    const isLead = proj.leadUserId === userId;
+    const isAdmin = ['Owner', 'Admin'].includes(membership.teamRole);
+
+    if (!isLead && !isAdmin) {
+      return res.status(403).json({ error: 'You do not have permission to delete this project.' });
+    }
+
+    await db.delete(project).where(eq(project.id, Number(id)));
+
+    res.json({ message: 'Project deleted successfully' });
+  } catch (error) {
+    console.error('Error deleting project:', error);
+    res.status(500).json({ error: 'Failed to delete project' });
+  }
+};

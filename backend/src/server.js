@@ -11,6 +11,7 @@ import notificationRoutes from './routes/notification.routes.js';
 import chatRoutes from './routes/chatRoutes.js';
 
 import authRoutes from './routes/auth.routes.js';
+import analyticsRoutes from './routes/analytics.routes.js';
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -36,6 +37,7 @@ app.use('/api', activityRoutes); // activity routes have /activity prefix inside
 app.use('/api', commentRoutes);  // comment routes have /comments prefix inside
 app.use('/api', notificationRoutes); // notification routes have /notifications prefix inside
 app.use('/api/chat', chatRoutes);
+app.use('/api/analytics', analyticsRoutes);
 
 
 // Start Server

@@ -1,6 +1,6 @@
 import { db } from '../index.js';
 import { task } from '../db/schema.js';
-import { eq, desc, and } from 'drizzle-orm';
+import { eq, desc, and, like, or, sql } from 'drizzle-orm';
 
 export const createTask = async (req, res) => {
   try {
@@ -75,8 +75,62 @@ export const updateTaskStatus = async (req, res) => {
 export const getTasksByProject = async (req, res) => {
   try {
     const { projectId } = req.params;
-    const tasks = await db.select().from(task).where(eq(task.projectId, Number(projectId)));
-    res.json(tasks);
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 10;
+    const offset = (page - 1) * limit;
+
+    // Filtreleme parametreleri
+    const { status, priority, assigneeId, search } = req.query;
+
+    const whereConditions = [eq(task.projectId, Number(projectId))];
+
+    if (status) {
+      whereConditions.push(eq(task.status, status));
+    }
+
+    if (priority) {
+      whereConditions.push(eq(task.priority, priority));
+    }
+
+    if (assigneeId) {
+      whereConditions.push(eq(task.assigneeId, Number(assigneeId)));
+    }
+
+    if (search) {
+      whereConditions.push(
+        or(
+          like(task.title, `%${search}%`),
+          like(task.description, `%${search}%`)
+        )
+      );
+    }
+
+    const whereClause = and(...whereConditions);
+
+    // Toplam kayıt sayısını al
+    const [totalResult] = await db
+      .select({ count: sql`count(*)` })
+      .from(task)
+      .where(whereClause);
+
+    const total = Number(totalResult.count);
+
+    // Verileri çek
+    const tasks = await db.select()
+      .from(task)
+      .where(whereClause)
+      .limit(limit)
+      .offset(offset);
+
+    res.json({
+      data: tasks,
+      meta: {
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit)
+      }
+    });
   } catch (error) {
     console.error('Error fetching tasks:', error);
     res.status(500).json({ error: 'Failed to fetch tasks' });

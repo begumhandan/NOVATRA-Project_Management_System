@@ -1,6 +1,6 @@
 import { db } from '../index.js';
-import { project, team, user, teamMember } from '../db/schema.js';
-import { eq, and, inArray } from 'drizzle-orm';
+import { project, team, user } from '../db/schema.js';
+import { eq } from 'drizzle-orm';
 
 export const createProject = async (req, res) => {
   try {
@@ -36,26 +36,7 @@ export const createProject = async (req, res) => {
 
 export const getProjects = async (req, res) => {
   try {
-    const userId = req.user.id;
-
-    // Get all team IDs where the user is a member
-    const userTeams = await db
-      .select({ teamId: teamMember.teamId })
-      .from(teamMember)
-      .where(eq(teamMember.userId, userId));
-
-    const teamIds = userTeams.map((t) => t.teamId);
-
-    if (teamIds.length === 0) {
-      return res.json([]);
-    }
-
-    // Fetch projects belonging to those teams
-    const projects = await db
-      .select()
-      .from(project)
-      .where(inArray(project.teamId, teamIds));
-
+    const projects = await db.select().from(project);
     res.json(projects);
   } catch (error) {
     console.error('Error fetching projects:', error);

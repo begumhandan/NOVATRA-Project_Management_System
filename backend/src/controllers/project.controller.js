@@ -1,6 +1,6 @@
 import { db } from '../index.js';
 import { project, team, user } from '../db/schema.js';
-import { eq } from 'drizzle-orm';
+import { eq, like, or, and, sql } from 'drizzle-orm';
 
 export const createProject = async (req, res) => {
   try {
@@ -36,8 +36,53 @@ export const createProject = async (req, res) => {
 
 export const getProjects = async (req, res) => {
   try {
-    const projects = await db.select().from(project);
-    res.json(projects);
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 10;
+    const offset = (page - 1) * limit;
+    const { search, status } = req.query;
+
+    const whereConditions = [];
+
+    // Filtreleme koşulları
+    if (search) {
+      whereConditions.push(
+        or(
+          like(project.name, `%${search}%`),
+          like(project.key, `%${search}%`)
+        )
+      );
+    }
+
+    if (status) {
+      whereConditions.push(eq(project.status, status));
+    }
+
+    const whereClause = whereConditions.length > 0 ? and(...whereConditions) : undefined;
+
+    // Toplam kayıt sayısını al
+    const [totalResult] = await db
+      .select({ count: sql`count(*)` })
+      .from(project)
+      .where(whereClause);
+
+    const total = Number(totalResult.count);
+
+    // Verileri çek
+    const projects = await db.select()
+      .from(project)
+      .where(whereClause)
+      .limit(limit)
+      .offset(offset);
+
+    res.json({
+      data: projects,
+      meta: {
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit)
+      }
+    });
   } catch (error) {
     console.error('Error fetching projects:', error);
     res.status(500).json({ error: 'Failed to fetch projects' });

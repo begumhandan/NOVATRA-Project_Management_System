@@ -1,6 +1,6 @@
 import { db } from '../index.js';
-import { project, team, user } from '../db/schema.js';
-import { eq } from 'drizzle-orm';
+import { project, team, user, teamMember } from '../db/schema.js';
+import { eq, and, inArray, like, or, sql } from 'drizzle-orm';
 
 export const createProject = async (req, res) => {
   try {
@@ -36,8 +36,71 @@ export const createProject = async (req, res) => {
 
 export const getProjects = async (req, res) => {
   try {
-    const projects = await db.select().from(project);
-    res.json(projects);
+    const userId = req.user.id;
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 10;
+    const offset = (page - 1) * limit;
+    const { search, status } = req.query;
+
+    // 1. Authorization: Get team IDs user is member of
+    const userTeams = await db
+      .select({ teamId: teamMember.teamId })
+      .from(teamMember)
+      .where(eq(teamMember.userId, userId));
+
+    const teamIds = userTeams.map((t) => t.teamId);
+
+    if (teamIds.length === 0) {
+      return res.json({
+        data: [],
+        meta: { total: 0, page, limit, totalPages: 0 }
+      });
+    }
+
+    // 2. Build Where Clauses
+    const whereConditions = [inArray(project.teamId, teamIds)];
+
+    if (search) {
+      whereConditions.push(
+        or(
+          like(project.name, `%${search}%`),
+          like(project.key, `%${search}%`)
+        )
+      );
+    }
+
+    if (status) {
+      whereConditions.push(eq(project.status, status));
+    }
+
+    const whereClause = and(...whereConditions);
+
+    // 3. Count Total
+    const [totalResult] = await db
+      .select({ count: sql`count(*)` })
+      .from(project)
+      .where(whereClause);
+
+    const total = Number(totalResult.count);
+
+    // 4. Fetch Data
+    const projects = await db
+      .select()
+      .from(project)
+      .where(whereClause)
+      .limit(limit)
+      .offset(offset);
+
+    res.json({
+      data: projects,
+      meta: {
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit)
+      }
+    });
+
   } catch (error) {
     console.error('Error fetching projects:', error);
     res.status(500).json({ error: 'Failed to fetch projects' });

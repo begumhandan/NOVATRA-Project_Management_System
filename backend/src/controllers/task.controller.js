@@ -4,7 +4,7 @@ import { eq, desc, and, like, or, sql } from 'drizzle-orm';
 
 export const createTask = async (req, res) => {
   try {
-    const { projectId, title, description, priority, assigneeId, reporterId, storyPoints, sprintId, dueDate } = req.body;
+    const { projectId, title, description, priority, assigneeId, reporterId, storyPoints, sprintId, dueDate, parentId } = req.body;
 
     if (!projectId || !title || !reporterId) {
       return res.status(400).json({ error: 'Project ID, Title, and Reporter ID are required' });
@@ -31,7 +31,8 @@ export const createTask = async (req, res) => {
       storyPoints,
       sprintId,
       dueDate,
-      status: 'Backlog' // Default status
+      status: 'Backlog', // Default status
+      parentId: parentId || null
     });
 
     res.status(201).json({ message: 'Task created successfully', taskId: result.insertId, taskNumber });
@@ -135,4 +136,31 @@ export const getTasksByProject = async (req, res) => {
     console.error('Error fetching tasks:', error);
     res.status(500).json({ error: 'Failed to fetch tasks' });
   }
-}
+};
+
+export const getTasks = async (req, res) => {
+  try {
+    const { projectId, parentId } = req.query;
+
+    let query = db.select().from(task);
+    const conditions = [];
+
+    if (projectId) {
+      conditions.push(eq(task.projectId, Number(projectId)));
+    }
+
+    if (parentId) {
+      conditions.push(eq(task.parentId, Number(parentId)));
+    }
+
+    if (conditions.length) {
+      query = query.where(and(...conditions));
+    }
+
+    const rows = await query.orderBy(task.createdAt);
+    res.json(rows);
+  } catch (err) {
+    console.error('getTasks error', err);
+    res.status(500).json({ message: 'Görevler listelenirken hata oluştu.' });
+  }
+};

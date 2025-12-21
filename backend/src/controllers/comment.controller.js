@@ -49,9 +49,6 @@ export const addComment = async (req, res) => {
       });
     }
 
-    // Return the inserted comment structure (needs refetch or constructing response)
-    // The previous code tried .returning() which isn't supported in MySQL2 usually unless configured.
-    // We already have values.
     res.status(201).json({ id: inserted.insertId, taskId, userId, content });
   } catch (err) {
     console.error('addComment error', err);

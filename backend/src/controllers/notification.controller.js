@@ -69,4 +69,3 @@ export async function markAllRead(req, res) {
     res.status(500).json({ message: "Toplu okundu yapılamadı" });
   }
 }
-

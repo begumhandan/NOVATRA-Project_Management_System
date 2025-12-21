@@ -149,6 +149,7 @@ export const task = mysqlTable(
         id: serial("id").primaryKey(),
         projectId: int("project_id").notNull(),
         sprintId: int("sprint_id"),
+        parentId: int("parent_id"),
         taskNumber: int("task_number").notNull(),
         title: varchar("title", { length: 255 }).notNull(),
         description: text("description"),

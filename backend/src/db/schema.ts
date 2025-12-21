@@ -165,6 +165,7 @@ export const task = mysqlTable(
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at").defaultNow().notNull().onUpdateNow(),
     deletedAt: timestamp("deleted_at"),
+    parentId: int("parent_id"),
   },
   (table) => ({
     uniqueNumber: uniqueIndex("unique_task_number").on(table.projectId, table.taskNumber),
@@ -174,6 +175,7 @@ export const task = mysqlTable(
     priorityIdx: index("task_priority_idx").on(table.priority),
     assigneeIdx: index("task_assignee_idx").on(table.assigneeId),
     dueDateIdx: index("task_due_date_idx").on(table.dueDate),
+    parentIdx: index("task_parent_idx").on(table.parentId),
   })
 );
 
@@ -337,6 +339,12 @@ export const taskRelations = relations(task, ({ one, many }) => ({
     fields: [task.sprintId],
     references: [sprint.id],
   }),
+  parent: one(task, {
+    fields: [task.parentId],
+    references: [task.id],
+    relationName: "subtasks",
+  }),
+  subtasks: many(task, { relationName: "subtasks" }),
   assignee: one(user, {
     fields: [task.assigneeId],
     references: [user.id],
@@ -409,7 +417,7 @@ export const notifications = mysqlTable(
   {
     id: serial("id").primaryKey(),
     userId: int("user_id").notNull(),
-    type: mysqlEnum("type", ["task_assigned","comment_added","status_changed","general"])
+    type: mysqlEnum("type", ["task_assigned", "comment_added", "status_changed", "general"])
       .notNull()
       .default("general"),
     title: varchar("title", { length: 150 }).notNull(),
@@ -435,7 +443,7 @@ export const userDeviceToken = mysqlTable(
     id: serial("id").primaryKey(),
     userId: int("user_id").notNull(),
     token: varchar("token", { length: 255 }).notNull(),
-    platform: mysqlEnum("platform", ["web","android","ios"]).notNull().default("web"),
+    platform: mysqlEnum("platform", ["web", "android", "ios"]).notNull().default("web"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     lastSeenAt: timestamp("last_seen_at"),
   },

@@ -1,8 +1,10 @@
 import express from 'express';
-import { filterTasks } from '../controllers/task.controller.js';
+import { filterTasks, createTask, getTasks } from '../controllers/task.controller.js';
 
 const router = express.Router();
 
-router.get('/tasks', filterTasks);
+router.post('/tasks', createTask);
+router.get('/tasks', getTasks);
+router.get('/tasks/filter', filterTasks);
 
 export default router;

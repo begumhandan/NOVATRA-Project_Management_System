@@ -77,11 +77,22 @@ export const completeSprint = async (req, res) => {
     try {
         const { id } = req.params;
 
+        // 1. Move unfinished tasks to Backlog
+        await db.update(task)
+            .set({ sprintId: null }) // Move to Backlog
+            .where(
+                and(
+                    eq(task.sprintId, Number(id)),
+                    sql`${task.status} != 'Done'` // Assuming 'Done' is the completion status
+                )
+            );
+
+        // 2. Mark sprint as completed
         await db.update(sprint)
             .set({ isActive: false, isCompleted: true })
             .where(eq(sprint.id, Number(id)));
 
-        res.json({ message: 'Sprint completed' });
+        res.json({ message: 'Sprint completed. Unfinished tasks moved to Backlog.' });
     } catch (error) {
         console.error('Error completing sprint:', error);
         res.status(500).json({ error: 'Failed to complete sprint' });

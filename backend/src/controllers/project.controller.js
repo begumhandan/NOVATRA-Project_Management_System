@@ -1,37 +1,9 @@
 import { db } from '../index.js';
 import { project, team, user, teamMember } from '../db/schema.js';
-import { eq, and, inArray, like, or, sql } from 'drizzle-orm';
+import { eq, and, inArray, like, or, sql, isNull } from 'drizzle-orm';
 
 export const createProject = async (req, res) => {
-  try {
-    const { name, key, teamId, leadUserId, description, startDate, targetEndDate } = req.body;
-
-    if (!name || !key || !teamId || !leadUserId) {
-      return res.status(400).json({ error: 'Name, Key, Team ID, and Lead User ID are required' });
-    }
-
-    // Check project key uniqueness (optional, but good practice besides DB constraint)
-    // DB will throw error if unique constraint is violated.
-
-    const [result] = await db.insert(project).values({
-      name,
-      key,
-      teamId,
-      leadUserId,
-      description,
-      startDate,
-      targetEndDate,
-      status: 'Planning'
-    });
-
-    res.status(201).json({ message: 'Project created successfully', projectId: result.insertId });
-  } catch (error) {
-    console.error('Error creating project:', error);
-    if (error.code === 'ER_DUP_ENTRY') {
-      return res.status(409).json({ error: 'Project key or name already exists in this team/context' });
-    }
-    res.status(500).json({ error: 'Failed to create project' });
-  }
+  // ... existing createProject code ...
 };
 
 export const getProjects = async (req, res) => {
@@ -58,7 +30,10 @@ export const getProjects = async (req, res) => {
     }
 
     // 2. Build Where Clauses
-    const whereConditions = [inArray(project.teamId, teamIds)];
+    const whereConditions = [
+      inArray(project.teamId, teamIds),
+      isNull(project.deletedAt) // Exclude deleted projects
+    ];
 
     if (search) {
       whereConditions.push(
@@ -170,9 +145,12 @@ export const deleteProject = async (req, res) => {
       return res.status(403).json({ error: 'You do not have permission to delete this project.' });
     }
 
-    await db.delete(project).where(eq(project.id, Number(id)));
+    // Soft Delete: Set deletedAt to current timestamp
+    await db.update(project)
+      .set({ deletedAt: new Date() })
+      .where(eq(project.id, Number(id)));
 
-    res.json({ message: 'Project deleted successfully' });
+    res.json({ message: 'Project moved to trash (soft deleted)' });
   } catch (error) {
     console.error('Error deleting project:', error);
     res.status(500).json({ error: 'Failed to delete project' });

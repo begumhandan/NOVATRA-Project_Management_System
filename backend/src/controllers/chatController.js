@@ -74,10 +74,16 @@ export const getRoomMessages = async (req, res) => {
 export const sendMessage = async (req, res) => {
     try {
         const { roomId } = req.params;
-        const { content, userId } = req.body;
+        const { content } = req.body;
+        // Security Fix: Get userId from authenticated user token, not body
+        const userId = req.user ? req.user.id : null;
 
-        if (!content || !userId) {
-            return res.status(400).json({ error: "Mesaj içeriği ve kullanıcı ID gerekli" });
+        if (!userId) {
+            return res.status(401).json({ error: "Unauthorized. User ID missing." });
+        }
+
+        if (!content) {
+            return res.status(400).json({ error: "Mesaj içeriği gerekli" });
         }
 
         // 1. MySQL'e kaydet

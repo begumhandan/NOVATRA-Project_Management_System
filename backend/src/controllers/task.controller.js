@@ -1,6 +1,7 @@
 import { db } from '../index.js';
-import { task } from '../db/schema.js';
+import { task, activityLog } from '../db/schema.js'; // Added activityLog
 import { eq, desc, and, like, or, sql } from 'drizzle-orm';
+import { createNotification } from '../services/notification.service.js'; // Added notification service
 
 export const createTask = async (req, res) => {
   try {
@@ -35,6 +36,28 @@ export const createTask = async (req, res) => {
       parentId: parentId || null
     });
 
+    // 3. Activity Log
+    await db.insert(activityLog).values({
+      userId: reporterId, // Assuming reporter created it
+      entityType: 'task',
+      entityId: result.insertId,
+      action: 'created',
+      metadata: JSON.stringify({ title, taskNumber })
+    });
+
+    // 4. Notification (if assigned)
+    if (assigneeId && assigneeId !== reporterId) {
+      await createNotification({
+        userId: assigneeId,
+        type: 'task_assigned',
+        title: 'Yeni Görev Atandı',
+        body: `${title} (#${taskNumber}) görevi size atandı.`,
+        entityType: 'task',
+        entityId: result.insertId,
+        push: true
+      });
+    }
+
     res.status(201).json({ message: 'Task created successfully', taskId: result.insertId, taskNumber });
   } catch (error) {
     console.error('Error creating task:', error);
@@ -46,25 +69,55 @@ export const updateTaskStatus = async (req, res) => {
   try {
     const { id } = req.params;
     const { status } = req.body;
+    // We should get userId from auth middleware for activity log,
+    // lets assume req.user.id if available, else null? Or pass in body?
+    // Usually req.user.id is best practice.
+    const currentUserId = req.user ? req.user.id : null;
 
     if (!status) {
       return res.status(400).json({ error: 'Status is required' });
     }
 
-    // Validate status enum if possible or rely on DB error
     const validStatuses = ["Backlog", "To Do", "In Progress", "In Review", "Done", "Blocked"];
     if (!validStatuses.includes(status)) {
       return res.status(400).json({ error: 'Invalid status' });
     }
 
+    // Fetch task before update to check assignee for notification
+    const [taskRecord] = await db.select().from(task).where(eq(task.id, Number(id)));
+    if (!taskRecord) return res.status(404).json({ error: 'Task not found' });
+
     await db.update(task)
       .set({
         status,
-        // Set startedAt if moving to In Progress? Set completedAt if Done?
         ...(status === 'In Progress' ? { startedAt: new Date() } : {}),
         ...(status === 'Done' ? { completedAt: new Date() } : {})
       })
       .where(eq(task.id, Number(id)));
+
+    // Activity Log
+    if (currentUserId) {
+      await db.insert(activityLog).values({
+        userId: currentUserId,
+        entityType: 'task',
+        entityId: Number(id),
+        action: 'status_changed',
+        changes: JSON.stringify({ from: taskRecord.status, to: status })
+      });
+    }
+
+    // Notification to Assignee (if not the one updating)
+    if (taskRecord.assigneeId && taskRecord.assigneeId !== currentUserId) {
+      await createNotification({
+        userId: taskRecord.assigneeId,
+        type: 'status_changed',
+        title: 'Görev Durumu Değişti',
+        body: `Görev #${taskRecord.taskNumber} durumu '${status}' olarak güncellendi.`,
+        entityType: 'task',
+        entityId: Number(id),
+        push: true
+      });
+    }
 
     res.json({ message: 'Task status updated' });
   } catch (error) {

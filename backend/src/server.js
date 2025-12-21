@@ -37,8 +37,13 @@ app.use('/api', activityRoutes); // activity routes have /activity prefix inside
 app.use('/api', commentRoutes);  // comment routes have /comments prefix inside
 app.use('/api', notificationRoutes); // notification routes have /notifications prefix inside
 app.use('/api/chat', chatRoutes);
+import { errorHandler } from './middleware/error.middleware.js';
+
+// ... (routes)
 app.use('/api/analytics', analyticsRoutes);
 
+// Global Error Handler (Must be last)
+app.use(errorHandler);
 
 // Start Server
 app.listen(PORT, () => {
